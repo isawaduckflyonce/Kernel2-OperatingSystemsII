@@ -1,0 +1,945 @@
+\documentclass[a4paper,12pt]{article}
+
+% Encoding & Language
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+
+% Page Layout & Spacing
+\usepackage[margin=2.5cm, headheight=15pt]{geometry}
+\usepackage{parskip}
+\usepackage{setspace}
+
+% Tables, Figures & Lists
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[shortlabels]{enumitem}
+\usepackage{longtable}
+
+% Header & Footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize Projecte de Sistemes Operatius — Nucli - 2}
+\rhead{\footnotesize Adrià González Roigé}
+\cfoot{\footnotesize \thepage}
+
+% Comments
+\usepackage{comment}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Math
+\usepackage{amsmath}
+
+% Code snippets for C
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{fgcolor}{HTML}{24292E}
+\definecolor{kwcolor}{HTML}{D73A49}
+\definecolor{strcolor}{HTML}{032F62}
+\definecolor{cmtcolor}{HTML}{6A737D}
+\definecolor{numcolor}{HTML}{959DA5}
+\lstset{
+    language=C,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small\color{fgcolor},
+    keywordstyle=\color{kwcolor}\bfseries,
+    commentstyle=\color{cmtcolor}\itshape,
+    stringstyle=\color{strcolor},
+    numbers=left,
+    numberstyle=\tiny\color{numcolor},
+    frame=single,
+    rulecolor=\color{cmtcolor!40},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    literate=
+        {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {í}{{\'i}}1
+        {ò}{{\`o}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+        {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+        {Ò}{{\`O}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ç}{{\c{C}}}1
+}
+
+% Index
+\usepackage[catalan]{babel}
+\setcounter{secnumdepth}{0}
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    bookmarks=true,
+    bookmarksopen=true
+]{hyperref}
+
+\begin{document}
+
+% Title Header
+\begin{titlepage}
+    \centering
+    
+    {\Large\textsc{Universitat de Girona}}\\[6pt]
+    {\large\color{cmtcolor} Grau en Enginyeria Informàtica (GEINF)}
+    
+    \vspace{1.5cm}    
+    \vfill
+    
+    {\color{strcolor}\rule{\textwidth}{1.5pt}}
+    \vspace{0.6cm}
+    
+    {\large\bfseries\color{cmtcolor} PROJECTE DE SISTEMES OPERATIUS}\\[12pt]
+    {\Huge\bfseries\color{strcolor} Nucli 2: Multiplexació de Processos}\\[10pt]
+    
+    \vspace{0.6cm}
+    {\color{strcolor}\rule{\textwidth}{1.5pt}}
+    
+    \vfill
+    
+    \begin{flushright}
+        \large
+        \textbf{Autor:} Adrià González Roigé\\[6pt]
+        \textbf{Assignatura:} Projecte de Sistemes Operatius\\[6pt]
+        \textbf{Data:} \today
+    \end{flushright}
+    
+    \vspace{0.8cm}
+\end{titlepage}
+
+% ====================================================================
+% INDEX
+% ====================================================================
+
+\tableofcontents
+
+% ====================================================================
+% ACTIVITATS I PREGUNTES (NUCLI2)
+% ====================================================================
+
+\newpage
+\section{Pregunta 9}
+\textit{Mira els procediments \texttt{salvar} i \texttt{restaurar}.}
+\begin{itemize}
+    \item \textit{Fes un diagrama del contingut de la pila tal com queda abans de retornar del \texttt{salvar()}.}
+    \item \textit{Quines diferències hi ha respecte al \texttt{salvar} del \texttt{nucli1}? Compara el codi i les piles resultants.}
+    \item \textit{A què es deuen els canvis fets i per què es necessiten? Justifica-ho mirant també l'esquelet que us donem \texttt{salres\_2.c}: canvia respecte el \texttt{salres\_1.c} de la pràctica anterior, què s'hi ha afegit? És coherent amb els fitxers en assemblador modificats després?}
+\end{itemize}
+
+\subsubsection{1. Diagrama de la pila abans de retornar de \texttt{salvar()}}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{r | c | l}
+    \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces baixes}} & \multicolumn{1}{c}{} \\
+    \cline{2-2}
+    \textbf{SP} $\longrightarrow$ & \texttt{IP} & \\
+    \cline{2-2}
+    & \texttt{CS} & \\
+    \cline{2-2}
+    \footnotesize\textit{top\_pila} $\longrightarrow$ & \texttt{BP} & \\
+    \cline{2-2}
+    & \texttt{ES} & \\
+    \cline{2-2}
+    & \texttt{DS} & \\
+    \cline{2-2}
+    & \texttt{SI} & \\
+    \cline{2-2}
+    & \texttt{DI} & \\
+    \cline{2-2}
+    & \texttt{BX} & \\
+    \cline{2-2}
+    & \texttt{AX} & \\
+    \cline{2-2}
+    & \texttt{DX} & \footnotesize\textit{Posició original del SP} \\
+    \cline{2-2}
+    & \texttt{CX} & \\
+    \cline{2-2}
+    & \texttt{...} & \\
+    \cline{2-2}
+    \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces altes}} & \multicolumn{1}{c}{} \\
+\end{tabular}
+\end{center}
+
+\subsubsection{2. Diferències respecte al \texttt{salvar} del \texttt{nucli1} (codi i piles)}
+
+Pel que fa al codi de \texttt{salvar()}, la diferència principal entre \texttt{nucli1} i \texttt{nucli2} és que en aquesta segona versió també s'empila el valor del registre \texttt{BP} i s'inverteix l'ordre d'apilament de \texttt{SI} i \texttt{DI} sense cap motiu aparent. A més, a diferència del \texttt{nucli1}, s'emmagatzema al \texttt{PCB} del procés en estat \texttt{RUN} el punter a l'adreça on s'ha desat el \texttt{BP}. La resta del codi es manté igual.
+
+\begin{center}
+\begin{minipage}[t]{0.5\textwidth}
+    \centering
+    \textbf{Pila \texttt{nucli1}}\\[6pt]
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{r | c |}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces baixes}} \\
+        \cline{2-2}
+        & \texttt{...} \\
+        \cline{2-2}
+        \textbf{SP} $\longrightarrow$ & \texttt{IP} \\
+        \cline{2-2}
+        & \texttt{CS} \\
+        \cline{2-2}
+        & \texttt{ES} \\
+        \cline{2-2}
+        & \texttt{DS} \\
+        \cline{2-2}
+        & \texttt{DI} \\
+        \cline{2-2}
+        & \texttt{SI} \\
+        \cline{2-2}
+        & \texttt{BX} \\
+        \cline{2-2}
+        & \texttt{AX} \\
+        \cline{2-2}
+        & \texttt{DX} \\
+        \cline{2-2}
+        & \texttt{CX} \\
+        \cline{2-2}
+        & \texttt{...} \\
+        \cline{2-2}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces altes}} \\
+    \end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}
+    \centering
+    \textbf{Pila \texttt{nucli2}}\\[6pt]
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{r | c |}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces baixes}} \\
+        \cline{2-2}
+        & \texttt{...} \\
+        \cline{2-2}
+        \textbf{SP} $\longrightarrow$ & \texttt{IP} \\
+        \cline{2-2}
+        & \texttt{CS} \\
+        \cline{2-2}
+        & \texttt{BP} \\
+        \cline{2-2}
+        & \texttt{ES} \\
+        \cline{2-2}
+        & \texttt{DS} \\
+        \cline{2-2}
+        & \texttt{SI} \\
+        \cline{2-2}
+        & \texttt{DI} \\
+        \cline{2-2}
+        & \texttt{BX} \\
+        \cline{2-2}
+        & \texttt{AX} \\
+        \cline{2-2}
+        & \texttt{DX} \\
+        \cline{2-2}
+        & \texttt{CX} \\
+        \cline{2-2}
+        & \texttt{...} \\
+        \cline{2-2}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces altes}} \\
+    \end{tabular}
+\end{minipage}
+\end{center}
+
+\subsubsection{3. Justificació dels canvis i anàlisi de \texttt{salres\_2.c}}
+
+Els canvis que s'han afegit a \texttt{salres\_2.c} respecte a \texttt{salres\_1.c} permeten desar la posició de la pila (\texttt{SP}) al \texttt{PCB} de cada procés perquè el mètode \texttt{restaurar} pugui reprendre l'estat d'un procés fent servir el seu \texttt{PCB}. D'aquesta manera, podem salvar l'estat d'un procés a la seva pròpia pila i restaurar el d'un altre procés independent (o fins i tot el del mateix procés que s'estava executant abans del \texttt{salvar}) fent el canvi de context sense conflictes ni col·lisions. Per aquest mateix motiu, en aquesta nova implementació també cal emmagatzemar el \texttt{BP} a la pila, ja que ara no tenim un únic \texttt{BP}, sinó un per a cada procés.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Pregunta 10}
+\textit{Estudia el codi del procediment principal \texttt{main()}. Mira com crea les piles dels processos.}
+\begin{itemize}
+    \item \textit{Fes un diagrama del contingut de la \texttt{pila\_0} del procés $id=0$ abans d'iniciar la seva execució (abans d'executar la instrucció \texttt{restaurar();} del \texttt{main()}).}
+\end{itemize}
+
+\subsubsection{Diagrama de la \texttt{pila\_0} abans d'executar \texttt{restaurar()}}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{r | c | l}
+    \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces baixes}} & \multicolumn{1}{c}{} \\
+    \cline{2-2}
+    & \texttt{...} & \\
+    \cline{2-2}
+    \footnotesize\textit{top\_pila} $\longrightarrow$ & \texttt{BP} & \\
+    \cline{2-2}
+    & \texttt{ES} & \\
+    \cline{2-2}
+    & \texttt{DS} & \\
+    \cline{2-2}
+    & \texttt{SI} & \\
+    \cline{2-2}
+    & \texttt{DI} & \\
+    \cline{2-2}
+    & \texttt{BX} & \\
+    \cline{2-2}
+    & \texttt{AX} & \\
+    \cline{2-2}
+    & \texttt{DX} & \\
+    \cline{2-2}
+    & \texttt{CX} & \\
+    \cline{2-2}
+    & \texttt{BP} & \\
+    \cline{2-2}
+    & \texttt{IP} & \\
+    \cline{2-2}
+    & \texttt{CS} & \\
+    \cline{2-2}
+    & \texttt{PSW = 0x200} & \\
+    \cline{2-2}
+    \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces altes}} & \multicolumn{1}{c}{} \\
+\end{tabular}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Pregunta 11}
+\textit{Estudia el codi del procediment \texttt{int\_rellotge()}. Mira com salva i restaura el context dels processos.}
+\begin{itemize}
+    \item \textit{Fes un diagrama del contingut de la pila d'un dels processos després d'executar la instrucció \texttt{salvar();} d'\texttt{int\_rellotge()}.}
+    \item \textit{Indica les diferències amb la pila que has descrit a la pregunta 10.}
+    \item \textit{Per cada posició de la pila, indica què s'ha guardat des que s'ha produït la interrupció de rellotge fins a la finalització de \texttt{salvar()}, indica qui l'ha guardat: una instrucció (quina i de quin procediment) o el processador automàticament (per quin motiu).}
+\end{itemize}
+
+\subsubsection{1. Diagrama de la pila després d'executar \texttt{salvar()} a \texttt{int\_rellotge()}}
+
+\begin{center}
+\begin{minipage}[t]{0.68\textwidth}
+    \centering
+    \textbf{Pila procés genèric}\\[6pt]
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{r | c | l}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces baixes}} & \multicolumn{1}{c}{} \\
+        \cline{2-2}
+        & \texttt{...} & \\
+        \cline{2-2}
+        \textbf{SP}, \texttt{top\_pila} $\longrightarrow$ & \texttt{BP [int\_rellotge]} & \footnotesize \textit{Apunta a } \texttt{BP [procés]} \\
+        \cline{2-2}
+        & \texttt{ES [procés]} & \\
+        \cline{2-2}
+        & \texttt{DS [procés]} & \\
+        \cline{2-2}
+        & \texttt{SI [procés]} & \\
+        \cline{2-2}
+        & \texttt{DI [procés]} & \\
+        \cline{2-2}
+        & \texttt{BX [procés]} & \\
+        \cline{2-2}
+        & \texttt{AX [procés]} & \\
+        \cline{2-2}
+        & \texttt{DX [procés]} & \\
+        \cline{2-2}
+        & \texttt{CX [procés]} & \\
+        \cline{2-2}
+        & \texttt{Var. local 2 [int\_rellotge]} & \footnotesize \textit{``activacions''} \\
+        \cline{2-2}
+        & \texttt{Var. local 1 [int\_rellotge]} & \footnotesize \textit{``aux''} \\
+        \cline{2-2}
+        \textbf{BP} $\longrightarrow$ & \texttt{BP [procés]} & \\
+        \cline{2-2}
+        & \texttt{IP [procés]} & \\
+        \cline{2-2}
+        & \texttt{CS [procés]} & \\
+        \cline{2-2}
+        & \texttt{PSW [procés]} & \\
+        \cline{2-2}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize\textit{Adreces altes}} & \multicolumn{1}{c}{} \\
+    \end{tabular}
+\end{minipage}
+\end{center}
+
+\subsubsection{2. Diferències respecte a la pila de la Pregunta 10}
+
+Tot i que l'estructura general coincideix perquè \texttt{crear\_proces()} simula el mateix format de context que deixa una interrupció, trobem diferències entre les dues piles:
+
+\begin{itemize}
+    \item \textbf{Marc de variables locals d'\texttt{int\_rellotge()}:} Quan creem un procés i, per tant, la seva pila, el registre \texttt{CX} queda immediatament per sobre del \texttt{BP} (per tant, el \texttt{BP} superior apunta directament al \texttt{BP} inferior). En canvi, després d'executar \texttt{salvar()} dins d'\texttt{int\_rellotge()}, entre \texttt{CX} i \texttt{BP [procés]} hi apareixen els 4 bytes reservats de \texttt{int\_rellotge()} per a les seves variables locals. Per això \texttt{restaurar()} executa \texttt{mov sp, bp} abans del \texttt{pop bp}, ja que permet saltar aquestes variables locals quan venim d'una interrupció i no desplaçar res quan venim de \texttt{crear\_proces()}.
+    \item \textbf{Contingut real vs. valors d'inicialització:} A la pregunta 10 el procés encara no s'ha executat mai i els registres tenen valors artificials (\texttt{0} per als registres generals, l'adreça inicial de \texttt{main0} a \texttt{CS:IP} i \texttt{0x200} a \texttt{PSW}). \\
+\end{itemize}
+\subsubsection{3. Origen i detall de cada posició apilada}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{l p{3.8cm} p{9.0cm}}
+    \toprule
+    \textbf{Pila} & \textbf{Qui ho guarda} & \textbf{Procediment i motiu} \\
+    \midrule
+    \endfirsthead
+
+    \toprule
+    \textbf{Pila} & \textbf{Qui ho guarda} & \textbf{Procediment i motiu} \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{3}{r}{\footnotesize\textit{Continua a la pàgina següent...}} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    \texttt{BP} \footnotesize\textit{(int\_rellotge)} & \texttt{push bp} & \texttt{salvar()} --- Desa el \texttt{BP} d'\texttt{int\_rellotge()} (que apunta al \texttt{BP} del procés) perquè \texttt{restaurar()} pugui evitar les variables locals amb \texttt{mov sp, bp}. \\
+    \texttt{ES} \footnotesize\textit{(procés)} & \texttt{push es} & \texttt{salvar()} --- Apila el \texttt{ES} del procés interromput. \\
+    \texttt{DS} \footnotesize\textit{(procés)} & \texttt{push ds} & \texttt{salvar()} --- Apila el \texttt{DS} del procés interromput. \\
+    \texttt{SI} \footnotesize\textit{(procés)} & \texttt{push si} & \texttt{salvar()} --- Apila el \texttt{SI} del procés interromput. \\
+    \texttt{DI} \footnotesize\textit{(procés)} & \texttt{push di} & \texttt{salvar()} --- Apila el \texttt{DI} del procés interromput. \\
+    \texttt{BX} \footnotesize\textit{(procés)} & \texttt{push bx} & \texttt{salvar()} --- Apila el \texttt{BX} del procés interromput. \\
+    \texttt{AX} \footnotesize\textit{(procés)} & \texttt{push ax} & \texttt{salvar()} --- Apila el \texttt{AX} del procés interromput. \\
+    \texttt{DX} \footnotesize\textit{(procés)} & \texttt{callf \_salvar} i \texttt{xchg dx, 0+2[bp]} & \texttt{int\_rellotge()} / \texttt{salvar()} --- \texttt{callf} apila inicialment l'\texttt{IP} de retorn i \texttt{salvar()} l'intercanvia per \texttt{DX}. \\
+    \texttt{CX} \footnotesize\textit{(procés)} & \texttt{callf \_salvar} i \texttt{xchg cx, 0+4[bp]} & \texttt{int\_rellotge()} / \texttt{salvar()} --- \texttt{callf} apila inicialment el \texttt{CS} de retorn i \texttt{salvar()} l'intercanvia per \texttt{CX}. \\
+    \texttt{Var. local} & \texttt{push cx} (2) & \texttt{int\_rellotge()} --- Funció \texttt{f100:}. Reserva 2 bytes (\texttt{[bp-4]}) per a la variable local \texttt{activacions}. \\
+    \texttt{Var. local} & \texttt{push cx} (1) & \texttt{int\_rellotge()} --- Funció \texttt{f100:}. Reserva 2 bytes (\texttt{[bp-2]}) per a la variable local \texttt{aux}. \\
+    \texttt{BP} \footnotesize\textit{(procés)} & \texttt{push bp} & \texttt{int\_rellotge()} --- Funció \texttt{f100:}. Desa el \texttt{BP} del procés abans de crear el nou marc de pila (\texttt{mov bp, sp}). \\
+    \texttt{IP} \footnotesize\textit{(procés)} & CPU & Interrupció de rellotge --- Desa el \texttt{IP} del procés per poder reprendre'l amb \texttt{iret}. \\
+    \texttt{CS} \footnotesize\textit{(procés)} & CPU & Interrupció de rellotge --- Desa el \texttt{CS} del procés per poder reprendre'l amb \texttt{iret}. \\
+    \texttt{PSW} \footnotesize\textit{(procés)} & CPU & Interrupció de rellotge --- Desa el \texttt{PSW} del procés abans d'inhibir interrupcions i saltar a la rutina. \\
+\end{longtable}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Pregunta 12}
+\textit{Estudia un altre cop el codi del procediment principal \texttt{main()}.}
+\begin{itemize}
+    \item \textit{Indica què passarà amb el procediment \texttt{main()} després d'executar \texttt{restaurar()}.}
+    \item \textit{No s'ha cridat \texttt{desinhibir(f)} abans del \texttt{restaurar}. Vol dir això que les interrupcions quedaran inhibides? Justifica la resposta.}
+\end{itemize}
+
+\subsubsection{1. Què passarà amb el procediment \texttt{main()} després d'executar \texttt{restaurar()}}
+
+En arribar a \texttt{restaurar()}, les piles de tots els processos ja es troben inicialitzades correctament, juntament amb els seus \texttt{PCB}s i la cua \texttt{ready} encarregada de gestionar l'\textit{scheduling}. El procés 0 passa a estat \texttt{RUN} i s'inicialitza el seu valor de \textit{quantum}. Finalment, s'inhibeixen les interrupcions i es modifica el vector d'interrupcions perquè, a cada cicle de rellotge, es cridi la funció \texttt{int\_rellotge()}.
+
+En el moment en què es crida \texttt{restaurar()}, es carreguen des de \texttt{pila\_0} els valors de tots els registres del procés 0 (\texttt{SP}, \texttt{BP}, \texttt{CS:IP}, \texttt{PSW}, etc.), canviant així de context. Com que no s'ha executat prèviament cap \texttt{salvar()}, el context del procediment \texttt{main()} no es desa enlloc (no s'emmagatzema el seu \texttt{SS:SP}, \texttt{BP}, \texttt{CS:IP}, etc.) i, a més, no disposa de cap \texttt{PCB} ni està encuat a \texttt{ready}.
+
+Per aquest motiu, el marc de pila que ocupava el \texttt{main()} queda completament abandonat, i el procediment mai no es reprendrà (ni arribarà a retornar al sistema operatiu). En resum, ``oblidem'' el \texttt{main()} de manera irreversible i passem a executar \texttt{main0()}.
+
+\subsubsection{2. Estat de les interrupcions tot i no cridar \texttt{desinhibir(f)}}
+
+\textbf{No}, les interrupcions no queden inhibides encara que no s'hagi cridat cap funció com \texttt{desinhibir(f)} abans de \texttt{restaurar()}. A \texttt{crear\_proces()}, el primer valor que s'apila a la pila de cada procés és el seu \texttt{PSW}, inicialitzat a \texttt{0x200}.
+
+El registre \texttt{PSW} conté el bit de control d'interrupcions (\textit{Interrupt Flag}, \texttt{IF}, bit 9), que determina si la CPU accepta interrupcions externes. Tot i que \texttt{main()} posa aquest bit a \texttt{0} amb \texttt{inhibir()}, quan \texttt{restaurar()} finalitza executant la instrucció \texttt{iret}, s'extreu de la pila el \texttt{PSW} del procés (\texttt{0x200}) i se sobreescriu el registre d'estat de la CPU. Això torna a posar \texttt{IF = 1} automàticament en el mateix instant en què comença a executar-se \texttt{main0()}, rehabilitant les interrupcions de rellotge.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Pregunta 13}
+\textit{Partint del codi original, afegeix un quart procés al sistema que també utilitzi el procediment \texttt{main1()} com a codi del procés.}
+\begin{itemize}
+    \item \textit{És possible compartir el mateix codi en més d'un procés?}
+    \item \textit{És possible compartir la pila del procés 1?}
+    \item \textit{Què passa amb les variables locals i globals?}
+    \item \textit{Modifica el codi del \texttt{main1} perquè els processos escriguin en posicions diferents de la pantalla en funció de si és el primer procés o el segon procés que l'executen.}
+    \item \textit{Explica com has fet la darrera modificació.}
+\end{itemize}
+
+\subsubsection{1. És possible compartir el mateix codi en més d'un procés?}
+\textbf{Sí.} El codi de \texttt{main1()} es troba al segment de codi (\texttt{CS}), que és de només lectura, mentre que cada procés desa el seu propi punter d'instruccions (\texttt{IP}) i estat a la seva pròpia pila.
+
+\subsubsection{2. És possible compartir la pila del procés 1?}
+\textbf{No.} El codi declara una pila nova per a cada procés. Si la compartissin, un procés sobreescriuria les variables locals, crides i el context d'interrupció (\texttt{PSW}, \texttt{CS:IP}, registres) de l'altre.
+
+\subsubsection{3. Què passa amb les variables locals i globals?}
+\begin{itemize}
+    \item \textbf{Locals:} Es troben a la pila de cada procés, per tant cada procés en té una còpia privada i independent.
+    \item \textbf{Globals:} Es troben al \texttt{DS}, compartit per tots els processos, de manera que tots dos llegeixen i modifiquen les mateixes posicions de memòria.
+\end{itemize}
+
+\subsubsection{4. Modificació del codi de \texttt{main1()}}
+
+\begin{lstlisting}[title={\texttt{main1.c}}]
+#include <stdio.h>
+#include "pantalla.h"
+
+extern int run;
+
+void main1()
+{
+    int i, j, f, offset;
+    char buff[80];
+    int fila, columna;
+
+    columna = 28;
+
+    if (run == 1) // top
+    {
+        offset = 0;
+        f = sprintf(buff, "ja hi som= 01 (top)");
+    }
+    
+    if (run == 3) // bottom
+    {
+        offset = 10;
+        f = sprintf(buff, "ja hi som= 03 (bottom)");
+    }
+
+    fila = 2 + offset;
+    escriure_pantalla_string(fila, columna, f, buff, INVERSE);
+
+    j = 0;
+    for(;;)
+    {
+        for(i = 3 + offset; i < 11 + offset; i++)
+        {   
+            f = sprintf(buff, "-+>1=%d", (++j) % 1000);
+            escriure_pantalla_string(i, columna, f, buff, NORMAL);
+        }
+
+        for(i = 3 + offset; i < 11 + offset; i++)
+        {   
+            f = sprintf(buff, "         ");
+            escriure_pantalla_string(i, columna, f, buff, NORMAL);
+        }
+    }
+}
+\end{lstlisting}
+
+Cal destacar que també s'ha de modificar el fitxer \texttt{so\_rr.h} per actualitzar el nombre de processos a 4 i crear la pila del nou procés, així com inicialitzar-lo amb \texttt{crear\_proces(3, READY, 30, main1, pila\_3);} dins de \texttt{so\_rr.c}:
+
+\begin{lstlisting}[title={\texttt{so\_rr.h}}]
+/* VARIABLES DE CONTROL DEL NUCLI */
+#define NUMPROC 4
+
+struct pcb pcbs [NUMPROC]; 	/* PCBs DEL SO */	
+int run;					/* PUNTER AL PROCES RUN */
+struct cua ready; 			/* CUA DE PROCESSOS A READY */
+int quantum_restant; 		/* QUANTUM TRANSCURREGUT */
+
+/* ESTATS DELS PROCESSOS */
+#define RUN		0
+#define READY	1 /* PILES DELS PROCESSOS D'USUARI */
+
+/* PILES DELS PROCESSOS D'USUARI */
+#define MAXPILA 1024  /* GRANDARIA DE LA PILA */
+
+int pila_0[MAXPILA];	/* PILA DEL PROCES O */
+int pila_1[MAXPILA];	/* PILA DEL PROCES 1 */
+int pila_2[MAXPILA];	/* PILA DEL PROCES 2 */		
+int pila_3[MAXPILA];	/* PILA DEL PROCES 3 */		
+
+/* PROCESSOS D'USUARI */
+extern void main0();
+extern void main1();
+extern void main2();
+\end{lstlisting}
+
+\subsubsection{5. Explicació de la modificació}
+
+Per permetre que dos processos executin concurrentment \texttt{main1()} en parts diferents de la pantalla, primer s'ha ampliat \texttt{NUMPROC} a \texttt{4} i s'ha declarat la pila \texttt{pila\_3} a \texttt{so\_rr.h} i s'ha declarat el quart procés al \texttt{main()} amb \texttt{crear\_proces(3, READY, 30, main1, pila\_3);}. 
+
+Com que \texttt{crear\_proces()} no permet passar arguments a la funció d'entrada, dins de \texttt{main1()} es consulta la variable global \texttt{run} (\texttt{extern int run;}) per identificar quin procés ocupa la CPU en aquell instant (\texttt{1} o \texttt{3}) i assignar un valor diferent a la variable local \texttt{offset} (\texttt{0} o \texttt{10}). Finalment, aquest \texttt{offset} es suma a les files del títol i del comptador per dividir la columna en dues zones independents (superior i inferior) sense interferències, ja que són variables locals privades de cada pila (\texttt{pila\_1} i \texttt{pila\_3}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Pregunta 14}
+\textit{Modifica la política de planificació perquè cada procés tingui una prioritat fixa. Aquesta prioritat s'assignarà en el moment de la creació del procés. Els processos d'una mateixa prioritat es comportaran com en la política original a \texttt{so\_rr.c}. En el moment de canviar el procés de \texttt{run}, sempre s'escollirà el procés amb la prioritat més alta.}
+\begin{itemize}
+    \item \textit{Creus que és una bona política? En cas que sí, justifica la resposta; en cas que no, digues per què i com ho modificaries perquè ho sigui.}
+    \item \textit{Aquesta política és apropiativa? Justifica la resposta.}
+    \item \textit{Si és apropiativa, té apropiació immediata o diferida? Per què?}
+\end{itemize}
+
+\subsubsection{1. Modificació del codi (planificació amb prioritat fixa)}
+
+Per implementar l'scheuling per prioritats, s'ha definit l'array \texttt{prioritats[NUMPROC]} a \texttt{so\_rr.h}. A \texttt{so\_rr.c}, la funció \texttt{crear\_proces()} assigna la prioritat inicial a cada procés i tant el \texttt{main()} com \texttt{int\_rellotge()} insereixen els processos ordenats per prioritat amb \texttt{insertar\_prioritat\_cua()} (que manté l'ordre FIFO entre processos d'igual prioritat) i extreuen el més prioritari del principi de la cua amb \texttt{extreure\_primer\_cua()}.
+
+\begin{lstlisting}[title={\texttt{so\_rr.h}}]
+/* VARIABLES DE CONTROL DEL NUCLI */
+#define NUMPROC 4
+
+struct pcb pcbs [NUMPROC]; 	/* PCBs DEL SO */	
+int run;					/* PUNTER AL PROCES RUN */
+struct cua ready; 			/* CUA DE PROCESSOS A READY */
+int quantum_restant; 		/* QUANTUM TRANSCURREGUT */
+
+/* ESTATS DELS PROCESSOS */
+#define RUN		0
+#define READY	1 /* PILES DELS PROCESSOS D'USUARI */
+
+/* PILES DELS PROCESSOS D'USUARI */
+#define MAXPILA 1024  /* GRANDARIA DE LA PILA */
+
+int pila_0[MAXPILA];	/* PILA DEL PROCES O */
+int pila_1[MAXPILA];	/* PILA DEL PROCES 1 */
+int pila_2[MAXPILA];	/* PILA DEL PROCES 2 */		
+int pila_3[MAXPILA];	/* PILA DEL PROCES 3 */		
+
+int prioritats[NUMPROC]; /* PRIORITAT DE CADA PROCES */
+
+/* PROCESSOS D'USUARI */
+extern void main0();
+extern void main1();
+extern void main2();
+\end{lstlisting}
+
+\newpage
+
+\begin{lstlisting}[title={\texttt{so\_rr.c}}]
+/*****************************************************/
+/******** DECLARACIO DE PROCEDIMENTS NUCLI/CUES ******/
+/*****************************************************/
+#include <stdio.h>
+#include "basiques.h"
+#include "salres2.h"
+#include "pantalla.h"
+#include "cua.h"
+#include "pcb.h"
+#include "so_rr.h"
+
+/***********************************************************/
+/********* RUTINA D'INTERRUPCIO DE RELLOTGE ****************/
+/***********************************************************/
+int f1;
+char buff1[80];
+	
+void int_rellotge()
+{	
+	int aux;
+	int activacions;
+	
+	salvar();
+
+	quantum_restant = quantum_restant - 1;
+	if (quantum_restant == 0)
+	{
+		pcbs[run].activacions = pcbs[run].activacions + 1;
+		pcbs[run].estat = READY;
+		insertar_prioritat_cua(&ready, run, prioritats[run]);
+		run = extreure_primer_cua(&ready);
+		pcbs[run].estat = RUN;
+		quantum_restant = pcbs[run].quantum;
+		activacions = pcbs[run].activacions;
+		f1 = sprintf(buff1, "run=%d, quantum=%d, prioritat=%d, restant=%d, activacions=%d", run, pcbs[run].quantum, prioritats[run], quantum_restant, activacions); 
+		escriure_pantalla_string(0, 1, f1, buff1, BLINK);
+	}
+
+    eoi();
+    restaurar();
+}
+
+/*********************************************************/
+/**************** PROCEDIMENTS DE SUPORT *****************/
+/*********************************************************/
+
+void crear_proces(id, estat, quantum, prioritat, codi, pila)
+int id, estat, quantum, prioritat;
+void (*codi)();
+int *pila;
+{
+    union bps bp;
+	
+    prioritats[id] = prioritat;
+
+    pcbs[id].id = id;
+    pcbs[id].estat = estat;
+    pcbs[id].quantum = quantum;
+	pcbs[id].activacions = 0;
+	
+    pcbs[id].top_pila = &(pila[MAXPILA - 1]);
+
+    *(--pcbs[id].top_pila) = 0x200;              /* PSW */
+
+    (--pcbs[id].top_pila);			  		   /* guardar CS:IP */
+    (--pcbs[id].top_pila);
+    *((long far *)pcbs[id].top_pila) = (long)codi;
+
+    *(--pcbs[id].top_pila) = 0;                  /* BP */
+    bp.punter = pcbs[id].top_pila;
+    *(--pcbs[id].top_pila) = 0;                  /* CX */
+    *(--pcbs[id].top_pila) = 0;                  /* DX */
+	*(--pcbs[id].top_pila) = 0;                  /* AX */
+	*(--pcbs[id].top_pila) = 0;                  /* BX */
+    *(--pcbs[id].top_pila) = 0;                  /* DI */
+    *(--pcbs[id].top_pila) = 0;                  /* SI */
+    *(--pcbs[id].top_pila) = donar_ds();         /* DS */
+    *(--pcbs[id].top_pila) = donar_es();         /* ES */
+    *(--pcbs[id].top_pila) = bp.separat.desplacament; /* BP */
+}
+
+/***********************************************************/
+/********* PROGRAMA PRINCIPAL ******************************/
+/***********************************************************/
+
+main()
+{
+	int f, i;
+        
+    /* inicialitzacio del proces 0 */
+	crear_proces(0, READY, 15, 2, main0, pila_0);
+
+	/* inicialitzacio del proces 1 */
+	crear_proces(1, READY, 30, 1, main1, pila_1);
+
+	/* inicialitzacio del proces 2 */
+	crear_proces(2, READY, 60, 2, main2, pila_2);
+
+	/* inicialitzacio del proces 3 (bottom) */
+	crear_proces(3, READY, 30, 0, main1, pila_3);
+        
+	/* netegem la pantalla */
+    for (i = 0; i < 24; i++) scroll(0, 24);  
+	
+    /* inicialitzem les cues del sistema i l'schedulier */
+	ini_cua(&ready);
+	for (i = 0; i < NUMPROC; i++) insertar_prioritat_cua(&ready, i, prioritats[i]); /* la resta de processos */
+	
+	run = extreure_primer_cua(&ready);
+	pcbs[run].estat = RUN;	
+	quantum_restant = pcbs[run].quantum;
+
+    /* preparem les interrupcions */
+    f = inhibir();
+	vector_int(8, int_rellotge);
+	
+    /* excutem el primer procés */
+    restaurar();
+}
+\end{lstlisting}
+
+En executar el programa amb aquestes prioritats (\texttt{2}, \texttt{1}, \texttt{2} i \texttt{0}), s'observa que només s'alternen a la CPU els processos \texttt{0} i \texttt{2} seguint una política \textit{Round-Robin} (amb \textit{quantums} de 15 i 60 clks respectivament), mentre que els processos \texttt{1} i \texttt{3} queden bloquejats indefinidament a la cua \texttt{ready} sense arribar a executar-se mai.
+
+\subsubsection{2. Valoració de la política i possibles millores}
+\textbf{No és una bona política.} Com que en aquest nucli no es defineix cap mecanisme perquè un procés cedeixi voluntàriament la CPU (ni operacions per bloquejar E/S) i només depenem de les interrupcions de rellotge amb prioritats estàtiques, els processos de prioritat més alta acaparen el processador indefinidament i provoquen inanició sobre la resta. A més, en sistemes interactius dona un temps de resposta pèssim.
+
+Per millorar-la, caldria fer les prioritats dinàmiques incorporant, idealment, cues multinivell o cues multinivell amb realimentació (\textit{Multilevel Feedback Queues}).
+
+\subsubsection{3. Aquesta política és apropiativa?}
+\textbf{Sí, tant la política original com la nova són apropiatives.} A la política original, els processos no cedeixen mai la CPU voluntàriament (executen bucles infinits sense crides d'E/S), sinó que el nucli els la retira forçosament mitjançant la interrupció de rellotge (\texttt{int\_rellotge()}) quan s'esgota el seu \textit{quantum}. 
+
+La nova política conserva aquest mateix mecanisme de desallotjament per rellotge: el procés en execució perd la CPU de manera forçosa quan \texttt{quantum\_restant == 0}, moment en què el planificador escull el procés llest de més prioritat.
+
+\subsubsection{4. Apropiació immediata o diferida?}
+Té \textbf{apropiació diferida}, ja que el planificador no interromp immediatament el procés en curs en el moment en què un procés més prioritari queda llest, sinó que espera fins que s'acabi el \textit{quantum} actual (\texttt{quantum\_restant == 0}) per escollir el següent procés de més prioritat.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Pregunta 15}
+\textit{En el fitxer \texttt{salres21.as} hi ha una nova versió de \texttt{salvar()} i \texttt{restaurar()}.}
+\begin{itemize}
+    \item \textit{Analitza i explica el seu funcionament.}
+    \item \textit{Modifica \texttt{so\_rr.c} perquè utilitzi els nous \texttt{salvar()} i \texttt{restaurar()}.}
+    \item \textit{Quins avantatges creus que aporta aquesta nova versió de \texttt{salvar} i de \texttt{restaurar}?}
+    \item \textit{El retorn del \texttt{salvar()} retorna el top de la pila i restaura el \texttt{cs:ip} a la vegada i en aquest ordre: \texttt{mov ax,sp}, \texttt{push cx}, \texttt{push dx}, i \texttt{mov dx,ss}. Per què no s'ha fet el retorn sencer del top de la pila \texttt{mov ax,sp} i \texttt{mov dx,ss} abans de posar a la pila \texttt{cs:ip} de \texttt{push cx} i \texttt{push dx}? Funcionaria?}
+\end{itemize}
+
+\subsubsection{1. Anàlisi i funcionament de \texttt{salvar()} i \texttt{restaurar()} (\texttt{salres21.as})}
+Les dues rutines mantenen el mateix mecanisme de manipulació de registres que la versió anterior, però canvien la manera com es gestiona l'adreça \texttt{SS:SP}, eliminant qualsevol accés directe a les variables globals del nucli (\texttt{pcbs} i \texttt{run}):
+
+\begin{itemize}
+    \item \textbf{\texttt{int far *salvar()}:} Intercepta l'adreça de retorn (\texttt{CS:IP}) de la pila mitjançant \texttt{xchg} amb \texttt{CX} i \texttt{DX}, apila tots els registres de la CPU i torna a co\lgem ocar \texttt{CS:IP} al cim de la pila per poder retornar amb \texttt{retf}. En lloc de desar el punter de pila al \texttt{PCB}, retorna l'adreça resultant del cim de la pila (\texttt{SS:SP}) com un punter \texttt{far}.
+    \item \textbf{\texttt{void restaurar(int far *sssp)}:} Rep per paràmetre (a través de la pila, als desplaçaments \texttt{0+6[bp]} i \texttt{2+6[bp]}) el punter \texttt{far} cap al context desat del procés que es vol reprendre. Carrega aquests valors als registres \texttt{SP} i \texttt{SS}, desempila tots els registres de la CPU i executa \texttt{iret} per restaurar \texttt{IP}, \texttt{CS} i el \texttt{PSW} del procés.
+\end{itemize}
+
+\subsubsection{2. Modificació de \texttt{so\_rr.c}}
+
+Per adaptar el nucli a les noves rutines de \texttt{salres21.as}, s'ha inclòs la capçalera \texttt{salres21.h} i s'ha declarat l'array de punters \texttt{int far *top[NUMPROC]} a \texttt{so\_rr.h} per emmagatzemar el cim de la pila de cada procés. A \texttt{int\_rellotge()}, el punter retornat per \texttt{salvar()} es guarda a la variable local \texttt{sp} i només s'escriu a \texttt{top[run]} quan s'esgota el \textit{quantum} i es produeix un canvi de context; si no hi ha canvi de procés, \texttt{restaurar(sp)} reprèn directament el mateix context sense haver accedit a memòria.
+
+\begin{lstlisting}[title={\texttt{so\_rr.h}}]
+/* VARIABLES DE CONTROL DEL NUCLI */
+#define NUMPROC 4
+
+struct pcb pcbs [NUMPROC]; 	/* PCBs DEL SO */	
+int run;					/* PUNTER AL PROCES RUN */
+struct cua ready; 			/* CUA DE PROCESSOS A READY */
+int quantum_restant; 		/* QUANTUM TRANSCURREGUT */
+
+/* ESTATS DELS PROCESSOS */
+#define RUN		0
+#define READY	1 /* PILES DELS PROCESSOS D'USUARI */
+
+/* PILES DELS PROCESSOS D'USUARI */
+#define MAXPILA 1024  /* GRANDARIA DE LA PILA */
+
+int piles[NUMPROC][MAXPILA]; /* PILES DE CADA PROCES */
+int prioritats[NUMPROC]; /* PRIORITAT DE CADA PROCES */
+int far *top[NUMPROC]; /* VALOR DEL SP DE CADA PROCES */
+
+/* PROCESSOS D'USUARI */
+extern void main0();
+extern void main1();
+extern void main2();
+\end{lstlisting}
+
+\begin{lstlisting}[title={\texttt{so\_rr.c}}]
+/*****************************************************/
+/******** DECLARACIO DE PROCEDIMENTS NUCLI/CUES ******/
+/*****************************************************/
+#include <stdio.h>
+#include "basiques.h"
+#include "salres21.h"
+#include "pantalla.h"
+#include "cua.h"
+#include "pcb.h"
+#include "so_rr.h"
+
+/***********************************************************/
+/********* RUTINA D'INTERRUPCIO DE RELLOTGE ****************/
+/***********************************************************/
+int f1;
+char buff1[80];
+	
+void int_rellotge()
+{	
+	int far* sp;
+	sp = salvar();
+
+	quantum_restant = quantum_restant - 1;
+	if (quantum_restant == 0)
+	{
+		pcbs[run].activacions = pcbs[run].activacions + 1;
+		pcbs[run].estat = READY;
+		top[run] = sp;
+		insertar_prioritat_cua(&ready, run, prioritats[run]);
+
+		run = extreure_primer_cua(&ready);
+		pcbs[run].estat = RUN;
+		quantum_restant = pcbs[run].quantum;
+		sp = top[run];
+	}
+
+	f1 = sprintf(buff1, "run=%d, quantum=%d, prioritat=%d, restant=%d, activacions=%d", run, pcbs[run].quantum, prioritats[run], quantum_restant, pcbs[run].activacions); 
+	escriure_pantalla_string(0, 1, f1, buff1, BLINK);
+
+    eoi();
+    restaurar(sp);
+}
+
+/*********************************************************/
+/**************** PROCEDIMENTS DE SUPORT *****************/
+/*********************************************************/
+
+void crear_proces(id, estat, quantum, prioritat, codi, pila)
+int id, estat, quantum, prioritat;
+void (*codi)();
+int *pila;
+{
+    union bps bp;
+    int far *sp;
+	
+    prioritats[id] = prioritat;
+
+    pcbs[id].id = id;
+    pcbs[id].estat = estat;
+    pcbs[id].quantum = quantum;
+	pcbs[id].activacions = 0;
+	
+	sp = &(pila[MAXPILA - 1]);
+
+    *(--sp) = 0x200;                        /* PSW */
+
+    (--sp);                                 /* guardar CS:IP */
+    (--sp);
+    *((long far *)sp) = (long)codi;
+
+    *(--sp) = 0;                            /* BP */
+    bp.punter = sp;
+    *(--sp) = 0;                            /* CX */
+    *(--sp) = 0;                            /* DX */
+    *(--sp) = 0;                            /* AX */
+    *(--sp) = 0;                            /* BX */
+    *(--sp) = 0;                            /* DI */
+    *(--sp) = 0;                            /* SI */
+    *(--sp) = donar_ds();                   /* DS */
+    *(--sp) = donar_es();                   /* ES */
+    *(--sp) = bp.separat.desplacament;      /* BP */
+
+    top[id] = sp;
+}
+
+/***********************************************************/
+/********* PROGRAMA PRINCIPAL ******************************/
+/***********************************************************/
+
+main()
+{
+	int f, i;
+        
+    /* inicialitzacio del proces 0 */
+	crear_proces(0, READY, 10, 0, main0, piles[0]);
+
+	/* inicialitzacio del proces 1 */
+	crear_proces(1, READY, 20, 0, main1, piles[1]);
+
+	/* inicialitzacio del proces 2 */
+	crear_proces(2, READY, 30, 0, main2, piles[2]);
+
+	/* inicialitzacio del proces 3 (bottom) */
+	crear_proces(3, READY, 40, 0, main1, piles[3]);
+        
+	/* netegem la pantalla */
+    for (i = 0; i < 24; i++) scroll(0, 24);  
+	
+    /* inicialitzem les cues del sistema i l'schedulier */
+	ini_cua(&ready);
+	for (i = 0; i < NUMPROC; i++) insertar_prioritat_cua(&ready, i, prioritats[i]); /* la resta de processos */
+	
+	run = extreure_primer_cua(&ready);
+	pcbs[run].estat = RUN;	
+	quantum_restant = pcbs[run].quantum;
+
+    /* preparem les interrupcions */
+    f = inhibir();
+	vector_int(8, int_rellotge);
+	
+    /* excutem el primer procés */
+    restaurar(top[run]);
+}
+\end{lstlisting}
+\subsubsection{3. Avantatges de la nova versió}
+\begin{itemize}
+    \item \textbf{Suport per a interrupcions aniuades:} Com que \texttt{salvar()} no sobreescriu cap posició fixa de memòria global (\texttt{pcbs[run].top\_pila}), permet encadenar crides aniuades (\texttt{salvar()} $\rightarrow$ \texttt{salvar()} $\rightarrow$ \texttt{restaurar()} $\rightarrow$ \texttt{restaurar()}) sense perdre els contextos anteriors sempre que cada nivell emmagatzemi el seu punter \texttt{SS:SP}, fent possible gestionar interrupcions aniuades o crides bloquejants de manera segura.
+    \item \textbf{Major eficiència i reducció d'accessos a memòria:} S'eliminen les instruccions d'aritmètica de desplaçaments necessàries per localitzar \texttt{pcbs[run].top\_pila} dins l'assemblador. L'accés al  \texttt{SP} es fa directament mitjançant registres de la CPU (\texttt{DX:AX}), que és molt més ràpid que accedir a memòria, i s'estalvien escriptures innecessàries al \texttt{PCB} quan no es produeix cap canvi de context.
+    \item \textbf{Independència de l'estructura de dades del nucli:} En no dependre de desplaçaments interns ni de variables globals, l'estructura \texttt{struct pcb} es pot modificar o ampliar lliurement en C sense trencar la compatibilitat amb el codi assemblador (problema que vaig enfrontar realitzant l'exercici 14).
+\end{itemize}
+
+\subsubsection{4. Ordre de les instruccions en el retorn de \texttt{salvar()}}
+\textbf{No funcionaria}, el sistema es penjaria en executar \texttt{retf}. Aquest ordre és necessari pel doble ús del registre \texttt{DX} i per la posició on ha d'apuntar \texttt{SP}:
+
+\begin{itemize}
+    \item \textbf{Per què \texttt{mov dx, ss} va després de \texttt{push dx}:} A l'inici de \texttt{salvar()}, la instrucció \texttt{xchg dx, 0+2[bp]} desa l'adreça de retorn \texttt{IP} dins de \texttt{DX}. Com que C retorna els punters \texttt{far} de 32 bits a \texttt{DX:AX} (\texttt{SS} a \texttt{DX} i \texttt{SP} a \texttt{AX}), executar \texttt{mov dx, ss} abans de \texttt{push dx} sobreescriuria \texttt{IP} amb el valor de \texttt{SS}. Això faria que \texttt{push dx} apilés \texttt{SS} en lloc de \texttt{IP} i que \texttt{retf} saltés a \texttt{CS:SS}.
+    \item \textbf{Per què \texttt{mov ax, sp} va abans dels \texttt{push}:} El valor de \texttt{SP} retornat a \texttt{AX} ha d'apuntar directament al cim dels registres desats del procés (\texttt{BP}), abans d'apilar \texttt{CS:IP}, ja que aquesta adreça de retorn es consumirà immediatament amb \texttt{retf} per tornar a \texttt{int\_rellotge()}.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Pregunta 16}
+\textit{El sistema del nucli gestiona la pila ``a mà'', tant a \texttt{crear\_proces()}, com a \texttt{salvar} i \texttt{restaurar}, per tant es gestiona la pila a base d'incrementar i decrementar l'\texttt{sp}.}
+\begin{itemize}
+    \item \textit{Per què creus que el DOS ho fa així? Veus algun problema de seguretat? Seria possible que un procés s'apropiés de la pila d'un altre?}
+    \item \textit{Tenim un \texttt{MAXPILA} amb 1024 de valor, què significa això? Què passaria si es declara i inicialitza una variable local \texttt{int buff[5000]}?}
+\end{itemize}
+
+\subsubsection{1. Gestió manual de la pila en DOS i problemes de seguretat}
+Aquesta gestió es fa per simplicitat i per les limitacions pròpies de l'arquitectura i del sistema operatiu. D'una banda, el processador 8086 no disposa de protecció de memòria (com una \textit{MMU}) que comprovi els límits dels segments o de la pila. D'altra banda, MS-DOS és un sistema que no va ser dissenyat per executar múltiples processos aïllats; per això, tot l'espai d'adreces és accessible per defecte i no existeix separació de privilegis entre mode nucli i mode usuari.
+
+Aquest model és molt insegur perquè és trivial accedir a qualsevol posició de memòria (inclosa la taula de vectors d'interrupció) o executar instruccions privilegiades com inhibir interrupcions. Per tant, sí que és possible que un procés s'apropiï o envaeixi la pila d'un altre de dues maneres.
+
+\begin{itemize}
+    \item \textbf{Desbordament de pila:} En x86 la pila creix cap a adreces baixes (\texttt{SP} es decrementa) i les piles dels processos es troben emmagatzemades de manera contigua en memòria. Si un procés consumeix més espai del que té reservat, acaba envaint i sobreescrivint la pila del procés adjacent.
+    \item \textbf{Accés directe mitjançant punters o registres:} Com que no hi ha aïllament entre processos, qualsevol d'ells pot apuntar directament a la regió de memòria de la pila d'un altre procés mitjançant un punter.
+\end{itemize}
+
+\subsubsection{2. Significat de \texttt{MAXPILA = 1024} i efecte de declarar \texttt{int buff[5000]}}
+El valor \texttt{MAXPILA = 1024} indica que la pila de cada procés és un vector de 1024 enters. En l'arquitectura de 16 bits de l'8086 (on cada \texttt{int} ocupa 2 bytes), això significa que cada procés disposa d'un màxim de \textbf{2048 bytes (2 KB)} de pila per emmagatzemar les seves variables locals, les adreces de retorn de les funcions i els registres desats durant els canvis de context.
+
+Si dins d'un procés es declara i s'inicialitza una variable local \texttt{int buff[5000]}, el compilador reservarà 10.000 bytes a la pila decrementant el registre \texttt{SP} per sobre dels 2KB. Com que aquesta mida supera la capacitat màxima assignada, en inicialitzar el vector es produirà un overflow i es sobreescriurà a les piles contigües d'altres processos adjacents.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\section{Fonts consultades i ús d'IA}
+
+\subsubsection{Fonts consultades}
+\begin{itemize}
+    \item Enunciat i material docent de la pràctica \textit{Nucli 2} de l'assignatura de Projecte de Sistemes Operatius (Universitat de Girona).
+\end{itemize}
+
+\subsubsection{Ús d'eines d'inte\lgem igència artificial}
+Durant l'elaboració d'aquest lliurament s'ha fet ús d'un assistent d'intel·ligència artificial generativa com a eina de suport puntual en les tasques següents:
+\begin{itemize}
+    \item \textbf{Revisió de codi:} Ajuda en la detecció d'errors puntuals en la modificació del nucli en C, en cap moment ha desenvolupat codi.
+    \item \textbf{Redacció i estructuració:} Suport per polir l'expressió escrita, sintetitzar les explicacions tècniques i organitzar la memòria de manera clara i entenedora.
+    \item \textbf{Maquetació en LaTeX:} Assistència en la generació d'estructures, llistats de codi i formatatge del document final en LaTeX, ja que l'objectiu és redactar la pràctica, no pas ser eficient amb LaTeX (encara estic aprenent i no era el moment...).
+\end{itemize}
+
+\end{document}
+
