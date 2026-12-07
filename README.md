@@ -1,4 +1,4 @@
-# 8086 OS Kernel — Part 2: Process Multiplexing & Scheduling (kernel2)
+# 8086 OS Kernel — Part 2: Process Multiplexing & Scheduling
 ## Project Objectives
 - Context Switching & Stack Framing: Analyze how salvar and restaurar save and restore per-process CPU registers and BP/SP pointers on independent process stacks during timer interrupts, as well as how crear_proces initializes fake stack frames for newly created processes.
 - Concurrent Execution & Shared Code: Add a fourth process executing shared code (main1) with an independent stack, separating screen output regions using process identification and local stack variables.
